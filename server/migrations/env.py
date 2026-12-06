@@ -8,12 +8,20 @@ from habitat_server.models import Base
 
 target_metadata = Base.metadata
 
-# PostGIS owns these tables; never let autogenerate drop them.
-POSTGIS_TABLES = {"spatial_ref_sys", "topology", "layer"}
-
 
 def include_object(obj, name, type_, reflected, compare_to):
-    return not (type_ == "table" and name in POSTGIS_TABLES)
+    """Only compare objects this app owns.
+
+    PostGIS and its extras (the postgis/postgis image also installs the TIGER geocoder) create their own
+    tables. Autogenerate must never try to drop them, so any table, or index on a table, that is not in our
+    models is ignored.
+    """
+    if type_ == "table":
+        return name in target_metadata.tables
+    table = getattr(obj, "table", None)
+    if table is not None:
+        return table.name in target_metadata.tables
+    return True
 
 
 def run_migrations_offline() -> None:
