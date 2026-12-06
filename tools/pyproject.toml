@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "habitat-contracts"
+version = "1.0.0"
+description = "Validation and canonical hashing for HABITAT Insights data contracts"
+requires-python = ">=3.11"
+dependencies = ["jsonschema[format]>=4.23", "referencing>=0.35"]
+
+[project.optional-dependencies]
+spatial = ["shapely>=2.0"]
+test = ["pytest>=8", "shapely>=2.0"]
+
+[project.scripts]
+habitat-validate = "habitat_contracts.validate:main"
+habitat-make-examples = "habitat_contracts.examples:main"
+
+[tool.setuptools]
+packages = ["habitat_contracts"]

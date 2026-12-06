@@ -1,19 +1,19 @@
 """Known-good examples pass; each known-bad mutation is caught."""
+
 from __future__ import annotations
 
 import copy
 import json
 import shutil
-import sys
 from pathlib import Path
 
 import pytest
 
 TOOLS = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(TOOLS))
 
-from canonical import canonicalize, record_hash  # noqa: E402
-from validate import validate  # noqa: E402
+
+from habitat_contracts.canonical import canonicalize, record_hash  # noqa: E402
+from habitat_contracts.validate import validate  # noqa: E402
 
 EXAMPLES = TOOLS.parent / "contracts" / "examples"
 
@@ -26,7 +26,7 @@ def workdir(tmp_path: Path) -> Path:
 
 
 def load_records(d: Path) -> list[dict]:
-    return [json.loads(l) for l in (d / "records.example.jsonl").read_text().splitlines() if l.strip()]
+    return [json.loads(line) for line in (d / "records.example.jsonl").read_text().splitlines() if line.strip()]
 
 
 def save_records(d: Path, recs: list[dict], rehash: bool = True) -> None:
@@ -134,3 +134,24 @@ def test_duplicate_plot_code(workdir: Path) -> None:
     proj["plots"][1]["plot_code"] = proj["plots"][0]["plot_code"]
     (workdir / "project.example.json").write_text(json.dumps(proj))
     assert any("used more than once" in p for p in run(workdir))
+
+
+def test_revisions_apply_to_original_without_mutating_it(workdir: Path) -> None:
+    from habitat_contracts.revisions import effective_records
+
+    recs = load_records(workdir)
+    original_abundance = recs[2]["values"]["abundance"]
+    eff = effective_records(recs)
+    assert eff[recs[2]["record_id"]]["values"]["abundance"] == 11
+    assert eff[recs[2]["record_id"]]["_revisions"] == [recs[3]["record_id"]]
+    assert recs[2]["values"]["abundance"] == original_abundance
+    assert recs[3]["record_id"] not in eff
+
+
+def test_revision_cannot_change_identity_fields(workdir: Path) -> None:
+    from habitat_contracts.revisions import effective_records
+
+    recs = load_records(workdir)
+    recs[3]["changes"] = [{"path": "/recorded_by", "new": "someone-else"}]
+    with pytest.raises(ValueError):
+        effective_records(recs)

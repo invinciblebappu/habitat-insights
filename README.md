@@ -9,9 +9,9 @@ An integrated platform for ecological field research: plan a vegetation survey, 
 | Folder | Component | Stack | Status |
 | --- | --- | --- | --- |
 | `contracts/` | Shared data contracts (JSON Schema 2020-12) | JSON Schema | v1.0.0 drafted |
-| `tools/` | Contract validator, canonical hashing, example generator | Python | Working, tested |
-| `server/` | Sync, verification and audit server (runs on one laptop for the pilot) | FastAPI, PostgreSQL + PostGIS, S3-compatible storage | Not started |
-| `planner/` | Planning Engine (Windows) | Python, PySide6, GeoPandas, Shapely, PyProj | Not started |
+| `tools/` | `habitat-contracts` package: validator, canonical hashing, revisions, example generator | Python | Working, 16 tests |
+| `server/` | Sync, verification, export and audit server (runs on one laptop for the pilot) | FastAPI, PostgreSQL + PostGIS, MinIO | Pilot ready, 28 tests |
+| `planner/` | Planning Engine (Windows) | Python, PySide6, GeoPandas, Shapely, PyProj | Working, 17 tests |
 | `field-android/` | Field Survey Engine (Android) | Kotlin, Jetpack Compose, Room, MapLibre | Not started |
 | `analysis/` | Data Management and Analysis Engine (Windows) | Python, PySide6 | Not started |
 | `habitatR/` | All statistics (diversity, IVI, iNEXT, vegan) | R, renv, testthat, Quarto | Not started |
@@ -26,7 +26,7 @@ An integrated platform for ecological field research: plan a vegetation survey, 
 
 ## Data integrity rules
 
-- Field records are append-only. Each carries `hash` = SHA-256 of its RFC 8785 canonical JSON (see `tools/canonical.py`).
+- Field records are append-only. Each carries `hash` = SHA-256 of its RFC 8785 canonical JSON (see `tools/habitat_contracts/canonical.py`).
 - Corrections are separate `revision` records that point at what they revise.
 - Every external fact (names, images, layers) carries provenance: source, retrieval date, licence, attribution, redistribution terms.
 - Taxonomy, occurrences and vernacular names are never generated.
@@ -35,12 +35,14 @@ An integrated platform for ecological field research: plan a vegetation survey, 
 ## Working with the contracts
 
 ```bash
-python -m pip install -r tools/requirements.txt
-python tools/make_examples.py          # regenerate contracts/examples
-python tools/validate.py contracts/examples/project.example.json \
+python -m pip install -e "./tools[test]"
+habitat-make-examples                  # regenerate contracts/examples
+habitat-validate contracts/examples/project.example.json \
     --records contracts/examples/records.example.jsonl
 python -m pytest tools/tests
 ```
+
+The server has its own guide: [server/README.md](server/README.md).
 
 Schema changes follow semantic versioning: a breaking change bumps the major version, and every record states the `schema_version`, `project_version` and `protocol_version` it was written against.
 

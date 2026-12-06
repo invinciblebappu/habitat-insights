@@ -5,6 +5,7 @@ The hash of a record is SHA-256 over its canonical JSON with the top-level
 types the contracts use: object keys sorted by UTF-16 code units, no
 insignificant whitespace, UTF-8 output, and ECMAScript number formatting.
 """
+
 from __future__ import annotations
 
 import hashlib
