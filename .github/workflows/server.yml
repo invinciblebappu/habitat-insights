@@ -1,0 +1,42 @@
+name: server
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgis/postgis:16-3.4
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+    env:
+      HABITAT_TEST_ADMIN_URL: postgresql+psycopg://postgres:postgres@localhost:5432/postgres
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -e ./tools -e "./server[test]"
+      - name: Migrations match the models
+        working-directory: server
+        env:
+          HABITAT_DATABASE_URL: postgresql+psycopg://postgres:postgres@localhost:5432/postgres
+        run: alembic upgrade head && alembic check
+      - name: Tests
+        working-directory: server
+        run: python -m pytest -q
+
+  image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the server image
+        run: docker build -f server/Dockerfile -t habitat-server:ci .

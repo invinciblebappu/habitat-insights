@@ -12,3 +12,6 @@ local.properties
 .gradle/
 .idea/
 .env
+server/backups/
+server/data/
+*.egg-info/
