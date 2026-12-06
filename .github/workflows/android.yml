@@ -1,0 +1,48 @@
+name: android
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+
+jobs:
+  core:
+    name: Core library tests and cross-check with the Python validator
+    runs-on: ubuntu-latest
+    env:
+      HABITAT_CORE_ONLY: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e tools
+      - name: Core tests
+        working-directory: field-android
+        run: ./gradlew --no-daemon :core:test -PkotlinRecordsOut="$RUNNER_TEMP/kotlin-records.jsonl"
+      - name: Kotlin-made records pass the Python validator
+        run: habitat-validate --records "$RUNNER_TEMP/kotlin-records.jsonl" contracts/examples/project.example.json
+
+  app:
+    name: Build the Android app
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: android-actions/setup-android@v3
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Lint and build debug APK
+        working-directory: field-android
+        run: ./gradlew --no-daemon :app:lintDebug :app:assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: habitat-field-debug-apk
+          path: field-android/app/build/outputs/apk/debug/*.apk

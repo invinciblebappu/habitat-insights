@@ -11,28 +11,36 @@ from __future__ import annotations
 import hashlib
 import json
 import math
+from decimal import Decimal
 from typing import Any
 
 
 def _format_number(value: float | int) -> str:
+    """ECMAScript Number::toString, as RFC 8785 requires (every number is an IEEE 754 double)."""
     if isinstance(value, bool):
         raise TypeError("bool is not a number")
-    if isinstance(value, int):
-        return str(value)
+    value = float(value)
     if math.isnan(value) or math.isinf(value):
         raise ValueError("NaN and Infinity are not allowed in canonical JSON")
     if value == 0:
         return "0"
-    if value.is_integer() and abs(value) < 1e21:
-        return str(int(value))
-    # repr gives the shortest round-trip form, which matches ECMAScript for
-    # the magnitudes field data uses (1e-6 <= |x| < 1e21).
-    text = repr(value)
-    if "e" in text or "E" in text:
-        mantissa, exponent = text.lower().split("e")
-        sign = "-" if exponent.startswith("-") else "+"
-        return f"{mantissa}e{sign}{int(exponent.lstrip('+-'))}"
-    return text
+    sign = "-" if value < 0 else ""
+    # repr() gives the shortest digits that round-trip; Decimal splits them into digits and exponent.
+    _, digits_t, exp = Decimal(repr(abs(value))).normalize().as_tuple()
+    digits = "".join(map(str, digits_t))
+    k = len(digits)
+    n = k + exp  # value = 0.digits x 10^n
+    if k <= n <= 21:
+        out = digits + "0" * (n - k)
+    elif 0 < n <= 21:
+        out = digits[:n] + "." + digits[n:]
+    elif -6 < n <= 0:
+        out = "0." + "0" * (-n) + digits
+    else:
+        e = n - 1
+        mantissa = digits if k == 1 else digits[0] + "." + digits[1:]
+        out = f"{mantissa}e{'+' if e > 0 else '-'}{abs(e)}"
+    return sign + out
 
 
 def canonicalize(value: Any) -> str:

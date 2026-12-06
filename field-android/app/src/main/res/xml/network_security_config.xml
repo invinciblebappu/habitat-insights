@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The pilot server runs on a laptop on the field team's own Wi-Fi without HTTPS.
+     Remove cleartext permission when the server moves to a hosted address with HTTPS. -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true" />
+</network-security-config>

@@ -155,3 +155,11 @@ def test_revision_cannot_change_identity_fields(workdir: Path) -> None:
     recs[3]["changes"] = [{"path": "/recorded_by", "new": "someone-else"}]
     with pytest.raises(ValueError):
         effective_records(recs)
+
+
+def test_canonical_json_matches_shared_vectors() -> None:
+    vectors = json.loads((TOOLS.parent / "contracts" / "test-vectors" / "canonical.json").read_text(encoding="utf-8"))
+    for case in vectors["numbers"]:
+        assert canonicalize(case["in"]) == case["out"], case
+    for case in vectors["objects"]:
+        assert canonicalize(case["in"]) == case["out"], case
