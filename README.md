@@ -11,7 +11,7 @@ An integrated platform for ecological field research: plan a vegetation survey, 
 | `contracts/` | Shared data contracts (JSON Schema 2020-12) | JSON Schema | v1.0.0 drafted |
 | `tools/` | `habitat-contracts` package: validator, canonical hashing, revisions, example generator | Python | Working, 16 tests |
 | `server/` | Sync, verification, export and audit server (runs on one laptop for the pilot) | FastAPI, PostgreSQL + PostGIS, MinIO | Pilot ready, 28 tests |
-| `planner/` | Planning Engine (Windows) | Python, PySide6, GeoPandas, Shapely, PyProj | Not started |
+| `planner/` | Planning Engine (Windows) | Python, PySide6, GeoPandas, Shapely, PyProj | Working, 17 tests |
 | `field-android/` | Field Survey Engine (Android) | Kotlin, Jetpack Compose, Room, MapLibre | Not started |
 | `analysis/` | Data Management and Analysis Engine (Windows) | Python, PySide6 | Not started |
 | `habitatR/` | All statistics (diversity, IVI, iNEXT, vegan) | R, renv, testthat, Quarto | Not started |

@@ -13,6 +13,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from habitat_contracts.canonical import file_hash
+from habitat_contracts.spatial import plot_placement_problems
 from habitat_contracts.validate import check_bundle
 
 from ..audit import audit
@@ -40,32 +41,6 @@ async def _read_json(upload: UploadFile, label: str) -> tuple[Any, bytes]:
         return json.loads(raw), raw
     except (json.JSONDecodeError, UnicodeDecodeError) as exc:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, {"problems": [f"{label}: not valid JSON ({exc})"]}) from None
-
-
-def spatial_problems(project: dict) -> tuple[list[str], list[str]]:
-    """Return (errors, warnings) for plot placement against the study area, exclusions and strata."""
-    errors: list[str] = []
-    warnings: list[str] = []
-    area = shape(project["study_area"]["geometry"])
-    if not area.is_valid:
-        errors.append("project: study_area geometry is not valid (self-intersecting or malformed)")
-        return errors, warnings
-    exclusions = [(z["zone_id"], shape(z["geometry"])) for z in project.get("exclusion_zones", [])]
-    strata = {s["stratum_id"]: shape(s["geometry"]) for s in project.get("strata", [])}
-    for plot in project["plots"]:
-        if plot["status"] == "dropped":
-            continue
-        point = shape(plot["location"])
-        code = plot["plot_code"]
-        if not area.covers(point):
-            errors.append(f"project: plot {code} lies outside the study area")
-        for zone_id, zone in exclusions:
-            if zone.covers(point):
-                errors.append(f"project: plot {code} lies inside exclusion zone '{zone_id}'")
-        stratum = plot.get("stratum_id")
-        if stratum and stratum in strata and not strata[stratum].covers(point):
-            warnings.append(f"project: plot {code} lies outside its stratum '{stratum}'")
-    return errors, warnings
 
 
 def build_package(project: dict, protocol_raw: bytes, checklist_raw: bytes, project_raw: bytes) -> bytes:
@@ -104,7 +79,7 @@ async def publish(
     problems = check_bundle(project, protocol, checklist, protocol_raw, checklist_raw)
     if problems:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, {"problems": problems})
-    errors, warnings = spatial_problems(project)
+    errors, warnings = plot_placement_problems(project)
     if errors:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, {"problems": errors})
 

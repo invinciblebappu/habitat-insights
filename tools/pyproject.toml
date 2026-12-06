@@ -10,7 +10,8 @@ requires-python = ">=3.11"
 dependencies = ["jsonschema[format]>=4.23", "referencing>=0.35"]
 
 [project.optional-dependencies]
-test = ["pytest>=8"]
+spatial = ["shapely>=2.0"]
+test = ["pytest>=8", "shapely>=2.0"]
 
 [project.scripts]
 habitat-validate = "habitat_contracts.validate:main"
