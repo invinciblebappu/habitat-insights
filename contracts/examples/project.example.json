@@ -1,0 +1,159 @@
+{
+  "schema_version": "1.0.0",
+  "project_id": "01938a10-0000-7000-8000-000000000001",
+  "project_version": "1.0.0",
+  "code": "GRS",
+  "name": "Example grassland quadrat survey",
+  "created_at": "2026-12-06T10:00:00+05:30",
+  "created_by": "01938a10-0000-7000-8000-0000000000a1",
+  "objectives": [
+    "species_richness",
+    "phytosociology_ivi",
+    "sampling_adequacy"
+  ],
+  "study_area": {
+    "name": "Example grassland",
+    "geometry": {
+      "type": "Polygon",
+      "coordinates": [
+        [
+          [
+            73.8,
+            18.5
+          ],
+          [
+            73.806,
+            18.5
+          ],
+          [
+            73.806,
+            18.505
+          ],
+          [
+            73.8,
+            18.505
+          ],
+          [
+            73.8,
+            18.5
+          ]
+        ]
+      ]
+    },
+    "provenance": {
+      "source": "HABITAT Insights example data (not a real dataset)",
+      "retrieved_at": "2026-12-06T00:00:00+00:00",
+      "licence": "CC0-1.0",
+      "redistribution": "allowed"
+    }
+  },
+  "strata": [
+    {
+      "stratum_id": "S1",
+      "name": "Open grassland",
+      "habitat": "grassland",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              73.8,
+              18.5
+            ],
+            [
+              73.806,
+              18.5
+            ],
+            [
+              73.806,
+              18.505
+            ],
+            [
+              73.8,
+              18.505
+            ],
+            [
+              73.8,
+              18.5
+            ]
+          ]
+        ]
+      }
+    }
+  ],
+  "sampling_design": {
+    "type": "simple_random",
+    "n_plots": 3,
+    "min_distance_m": 50,
+    "random_seed": 20261206,
+    "projected_crs": "EPSG:32643",
+    "generator": "example"
+  },
+  "plots": [
+    {
+      "plot_id": "01938a10-0000-7000-8000-000000000101",
+      "plot_code": "GRS-S1-Q001",
+      "stratum_id": "S1",
+      "location": {
+        "type": "Point",
+        "coordinates": [
+          73.8015,
+          18.5012
+        ]
+      },
+      "status": "planned"
+    },
+    {
+      "plot_id": "01938a10-0000-7000-8000-000000000102",
+      "plot_code": "GRS-S1-Q002",
+      "stratum_id": "S1",
+      "location": {
+        "type": "Point",
+        "coordinates": [
+          73.8031,
+          18.5027
+        ]
+      },
+      "status": "planned"
+    },
+    {
+      "plot_id": "01938a10-0000-7000-8000-000000000103",
+      "plot_code": "GRS-S1-Q003",
+      "stratum_id": "S1",
+      "location": {
+        "type": "Point",
+        "coordinates": [
+          73.8046,
+          18.5041
+        ]
+      },
+      "status": "planned"
+    }
+  ],
+  "protocol_ref": {
+    "id": "01938a10-0000-7000-8000-000000000002",
+    "version": "1.0.0",
+    "file": "protocol.example.json",
+    "hash": "sha256:3999580974e0cb0a69296dcf1e12e8450704c5a20ae263c3d78150fe20850ecb"
+  },
+  "checklist_ref": {
+    "id": "01938a10-0000-7000-8000-000000000003",
+    "version": "0.1.0",
+    "file": "checklist.example.json",
+    "hash": "sha256:3809287b196228092c351bd2e909aa101793cbac3d8e2c167548b5946508f1ec"
+  },
+  "qc_defaults": {
+    "max_gps_accuracy_m": 10,
+    "max_distance_from_plot_m": 15
+  },
+  "team": [
+    {
+      "user_id": "01938a10-0000-7000-8000-0000000000a1",
+      "role": "owner"
+    },
+    {
+      "user_id": "01938a10-0000-7000-8000-0000000000a2",
+      "role": "surveyor"
+    }
+  ]
+}

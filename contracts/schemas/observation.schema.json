@@ -1,0 +1,147 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://habitat-insights.org/schemas/observation.schema.json",
+  "title": "Field record",
+  "description": "Immutable records written by the Field app. A survey event is one visit to one plot; a species observation belongs to an event; a revision corrects an earlier record without changing it. 'hash' is SHA-256 over the RFC 8785 canonical JSON of the record with the 'hash' member removed.",
+  "oneOf": [
+    { "$ref": "#/$defs/surveyEvent" },
+    { "$ref": "#/$defs/speciesObservation" },
+    { "$ref": "#/$defs/revision" }
+  ],
+  "$defs": {
+    "base": {
+      "type": "object",
+      "required": ["schema_version", "record_type", "record_id", "project_id", "project_version", "protocol_version", "recorded_by", "device_id", "recorded_at", "hash"],
+      "properties": {
+        "schema_version": { "const": "1.0.0" },
+        "record_type": { "enum": ["survey_event", "species_observation", "revision"] },
+        "record_id": { "$ref": "common.schema.json#/$defs/uuid" },
+        "project_id": { "$ref": "common.schema.json#/$defs/uuid" },
+        "project_version": { "$ref": "common.schema.json#/$defs/semver" },
+        "protocol_version": { "$ref": "common.schema.json#/$defs/semver" },
+        "recorded_by": { "$ref": "common.schema.json#/$defs/uuid" },
+        "device_id": { "$ref": "common.schema.json#/$defs/uuid" },
+        "recorded_at": { "$ref": "common.schema.json#/$defs/datetime" },
+        "app_version": { "$ref": "common.schema.json#/$defs/semver" },
+        "qc_flags": { "type": "array", "items": { "$ref": "#/$defs/qcFlag" } },
+        "hash": { "$ref": "common.schema.json#/$defs/sha256" }
+      }
+    },
+    "gps": {
+      "type": "object",
+      "required": ["location", "accuracy_m", "fix_time"],
+      "properties": {
+        "location": { "$ref": "common.schema.json#/$defs/geojsonPoint" },
+        "accuracy_m": { "type": "number", "minimum": 0 },
+        "altitude_m": { "type": "number" },
+        "fix_time": { "$ref": "common.schema.json#/$defs/datetime" },
+        "provider": { "enum": ["gps", "fused", "network", "manual"] }
+      },
+      "additionalProperties": false
+    },
+    "photo": {
+      "type": "object",
+      "required": ["photo_id", "role", "file_hash", "taken_at"],
+      "properties": {
+        "photo_id": { "$ref": "common.schema.json#/$defs/uuid" },
+        "role": { "enum": ["quadrat_overview", "habitat", "whole_plant", "inflorescence", "leaf", "stem_leaf_joint", "fruit", "root", "other"] },
+        "file_hash": { "$ref": "common.schema.json#/$defs/sha256" },
+        "taken_at": { "$ref": "common.schema.json#/$defs/datetime" },
+        "location": { "$ref": "common.schema.json#/$defs/geojsonPoint" },
+        "mime_type": { "enum": ["image/jpeg", "image/heic", "image/png"] }
+      },
+      "additionalProperties": false
+    },
+    "qcFlag": {
+      "type": "object",
+      "required": ["rule_id", "severity", "status"],
+      "properties": {
+        "rule_id": { "$ref": "common.schema.json#/$defs/slug" },
+        "severity": { "enum": ["warn", "block"] },
+        "status": { "enum": ["open", "acknowledged", "resolved"] },
+        "note": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    "values": {
+      "type": "object",
+      "description": "Keyed by protocol field_id. Types and ranges are checked against the protocol, not here.",
+      "propertyNames": { "$ref": "common.schema.json#/$defs/slug" },
+      "additionalProperties": {
+        "type": ["number", "integer", "string", "boolean", "array", "null"]
+      }
+    },
+    "surveyEvent": {
+      "allOf": [{ "$ref": "#/$defs/base" }],
+      "required": ["event_id", "plot_id", "plot_code", "started_at", "gps", "surveyors", "values"],
+      "properties": {
+        "record_type": { "const": "survey_event" },
+        "event_id": { "$ref": "common.schema.json#/$defs/uuid", "description": "Equal to record_id for event records." },
+        "plot_id": { "$ref": "common.schema.json#/$defs/uuid" },
+        "plot_code": { "type": "string" },
+        "started_at": { "$ref": "common.schema.json#/$defs/datetime" },
+        "ended_at": { "$ref": "common.schema.json#/$defs/datetime" },
+        "gps": { "$ref": "#/$defs/gps" },
+        "distance_from_plot_m": { "type": "number", "minimum": 0 },
+        "surveyors": { "type": "array", "minItems": 1, "items": { "$ref": "common.schema.json#/$defs/uuid" } },
+        "no_vegetation": { "type": "boolean", "description": "True when the quadrat was visited and held no target taxa, so absence is recorded rather than missing." },
+        "values": { "$ref": "#/$defs/values" },
+        "photos": { "type": "array", "items": { "$ref": "#/$defs/photo" } },
+        "notes": { "type": "string" }
+      },
+      "unevaluatedProperties": false
+    },
+    "speciesObservation": {
+      "allOf": [{ "$ref": "#/$defs/base" }],
+      "required": ["event_id", "subunit_id", "taxon", "values"],
+      "properties": {
+        "record_type": { "const": "species_observation" },
+        "event_id": { "$ref": "common.schema.json#/$defs/uuid" },
+        "subunit_id": { "$ref": "common.schema.json#/$defs/slug" },
+        "taxon": {
+          "type": "object",
+          "description": "Exactly one of checklist_taxon_id or morphospecies.",
+          "properties": {
+            "checklist_taxon_id": { "type": "string", "pattern": "^t-[0-9a-z]{1,32}$" },
+            "morphospecies": { "type": "string", "pattern": "^MS-[0-9]{3,5}$" },
+            "confidence": { "enum": ["certain", "probable", "uncertain"] }
+          },
+          "oneOf": [
+            { "required": ["checklist_taxon_id"], "not": { "required": ["morphospecies"] } },
+            { "required": ["morphospecies"], "not": { "required": ["checklist_taxon_id"] } }
+          ],
+          "additionalProperties": false
+        },
+        "values": { "$ref": "#/$defs/values" },
+        "photos": { "type": "array", "items": { "$ref": "#/$defs/photo" } },
+        "notes": { "type": "string" }
+      },
+      "unevaluatedProperties": false
+    },
+    "revision": {
+      "allOf": [{ "$ref": "#/$defs/base" }],
+      "required": ["revises", "reason", "changes"],
+      "properties": {
+        "record_type": { "const": "revision" },
+        "revises": { "$ref": "common.schema.json#/$defs/uuid", "description": "record_id of the original record or of the previous revision." },
+        "reason": { "type": "string", "minLength": 3 },
+        "changes": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["path", "new"],
+            "properties": {
+              "path": { "type": "string", "pattern": "^/", "description": "JSON Pointer into the revised record, e.g. /values/cover_pct or /taxon." },
+              "old": {},
+              "new": {}
+            },
+            "additionalProperties": false
+          }
+        },
+        "layer": { "enum": ["field", "curation"], "description": "field = corrected on the device; curation = corrected in the Analysis app." }
+      },
+      "unevaluatedProperties": false
+    }
+  }
+}

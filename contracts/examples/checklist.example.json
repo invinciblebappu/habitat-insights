@@ -1,0 +1,68 @@
+{
+  "schema_version": "1.0.0",
+  "checklist_id": "01938a10-0000-7000-8000-000000000003",
+  "checklist_version": "0.1.0",
+  "name": "EXAMPLE checklist - verify against POWO before field use",
+  "region": "Example region",
+  "taxonomic_backbone": {
+    "source": "Plants of the World Online",
+    "source_url": "https://powo.science.kew.org/",
+    "retrieved_at": "2026-12-06T00:00:00+00:00",
+    "licence": "CC-BY-3.0",
+    "attribution": "POWO (2026). Plants of the World Online. Royal Botanic Gardens, Kew.",
+    "redistribution": "allowed_with_attribution"
+  },
+  "taxa": [
+    {
+      "taxon_id": "t-0001",
+      "scientific_name": "Themeda triandra",
+      "authority": "Forssk.",
+      "rank": "species",
+      "family": "Poaceae",
+      "genus": "Themeda",
+      "groups": [
+        "grasses"
+      ],
+      "provenance": {
+        "source": "HABITAT Insights example data (not a real dataset)",
+        "retrieved_at": "2026-12-06T00:00:00+00:00",
+        "licence": "CC0-1.0",
+        "redistribution": "allowed"
+      }
+    },
+    {
+      "taxon_id": "t-0002",
+      "scientific_name": "Heteropogon contortus",
+      "authority": "(L.) P.Beauv. ex Roem. & Schult.",
+      "rank": "species",
+      "family": "Poaceae",
+      "genus": "Heteropogon",
+      "groups": [
+        "grasses"
+      ],
+      "provenance": {
+        "source": "HABITAT Insights example data (not a real dataset)",
+        "retrieved_at": "2026-12-06T00:00:00+00:00",
+        "licence": "CC0-1.0",
+        "redistribution": "allowed"
+      }
+    },
+    {
+      "taxon_id": "t-0003",
+      "scientific_name": "Cyperus rotundus",
+      "authority": "L.",
+      "rank": "species",
+      "family": "Cyperaceae",
+      "genus": "Cyperus",
+      "groups": [
+        "sedges"
+      ],
+      "provenance": {
+        "source": "HABITAT Insights example data (not a real dataset)",
+        "retrieved_at": "2026-12-06T00:00:00+00:00",
+        "licence": "CC0-1.0",
+        "redistribution": "allowed"
+      }
+    }
+  ]
+}

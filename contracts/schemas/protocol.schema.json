@@ -1,0 +1,133 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://habitat-insights.org/schemas/protocol.schema.json",
+  "title": "Measurement protocol",
+  "description": "Defines the sampling unit and every field a surveyor records. The Field app generates its forms from this document; the R pipeline reads units and methods from it.",
+  "type": "object",
+  "required": ["schema_version", "protocol_id", "protocol_version", "name", "method", "sampling_unit", "target_groups", "fields"],
+  "properties": {
+    "schema_version": { "const": "1.0.0" },
+    "protocol_id": { "$ref": "common.schema.json#/$defs/uuid" },
+    "protocol_version": { "$ref": "common.schema.json#/$defs/semver" },
+    "name": { "type": "string", "minLength": 1 },
+    "description": { "type": "string" },
+    "method": { "enum": ["quadrat", "nested_quadrat"], "description": "v1 supports quadrat methods only." },
+    "sampling_unit": {
+      "type": "object",
+      "required": ["shape", "subunits"],
+      "properties": {
+        "shape": { "enum": ["square", "rectangle", "circle"] },
+        "orientation": { "enum": ["north_aligned", "slope_aligned", "random", "not_applicable"] },
+        "subunits": {
+          "type": "array",
+          "minItems": 1,
+          "description": "One entry for a single quadrat; several nested entries for a nested design, smallest first.",
+          "items": {
+            "type": "object",
+            "required": ["subunit_id", "area_m2", "target_groups"],
+            "properties": {
+              "subunit_id": { "$ref": "common.schema.json#/$defs/slug" },
+              "label": { "type": "string" },
+              "width_m": { "type": "number", "exclusiveMinimum": 0 },
+              "length_m": { "type": "number", "exclusiveMinimum": 0 },
+              "radius_m": { "type": "number", "exclusiveMinimum": 0 },
+              "area_m2": { "type": "number", "exclusiveMinimum": 0 },
+              "target_groups": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/vegetationGroup" } }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "target_groups": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/vegetationGroup" }
+    },
+    "fields": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/field" }
+    },
+    "qc_rules": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/qcRule" }
+    },
+    "unknown_plant_photos": {
+      "type": "array",
+      "description": "Photos required before an unknown plant (morphospecies) record can be completed.",
+      "default": ["habitat", "whole_plant", "inflorescence", "leaf", "stem_leaf_joint"],
+      "items": { "enum": ["habitat", "whole_plant", "inflorescence", "leaf", "stem_leaf_joint", "fruit", "root", "other"] },
+      "uniqueItems": true
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "vegetationGroup": {
+      "type": "string",
+      "description": "Built-in groups, or a user-defined group prefixed 'user:'.",
+      "pattern": "^(trees|shrubs|herbs|grasses|sedges|climbers|bryophytes|user:[a-z0-9_]{1,40})$"
+    },
+    "field": {
+      "type": "object",
+      "required": ["field_id", "label", "level", "type", "required"],
+      "properties": {
+        "field_id": { "$ref": "common.schema.json#/$defs/slug" },
+        "label": { "type": "string", "minLength": 1 },
+        "help": { "type": "string" },
+        "level": {
+          "enum": ["event", "species"],
+          "description": "event = recorded once per quadrat visit (environment, disturbance); species = recorded per species in the quadrat."
+        },
+        "type": { "enum": ["number", "integer", "text", "boolean", "choice", "multi_choice", "date", "photo"] },
+        "unit": { "type": "string", "description": "UCUM-style unit, e.g. '%', 'cm', 'm', 'count'." },
+        "min": { "type": "number" },
+        "max": { "type": "number" },
+        "choices": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["value", "label"],
+            "properties": {
+              "value": { "$ref": "common.schema.json#/$defs/slug" },
+              "label": { "type": "string" },
+              "lower": { "type": "number", "description": "Numeric lower bound when the choice is a class (e.g. a cover class)." },
+              "upper": { "type": "number" },
+              "midpoint": { "type": "number", "description": "Value used in analysis for class data." }
+            },
+            "additionalProperties": false
+          }
+        },
+        "required": { "type": "boolean" },
+        "applies_to_groups": { "type": "array", "items": { "$ref": "#/$defs/vegetationGroup" } },
+        "method": { "type": "string", "description": "How the value is measured, printed in the field manual." },
+        "analysis_role": {
+          "enum": ["abundance", "cover", "height", "phenology", "environment", "disturbance", "note", "none"],
+          "description": "Tells the R pipeline how the field may be used."
+        }
+      },
+      "allOf": [
+        { "if": { "properties": { "type": { "enum": ["choice", "multi_choice"] } } }, "then": { "required": ["choices"] } },
+        { "if": { "properties": { "type": { "enum": ["number", "integer"] } } }, "then": { "required": ["unit"] } }
+      ],
+      "additionalProperties": false
+    },
+    "qcRule": {
+      "type": "object",
+      "required": ["rule_id", "kind", "severity", "message"],
+      "properties": {
+        "rule_id": { "$ref": "common.schema.json#/$defs/slug" },
+        "kind": {
+          "enum": ["range", "required", "gps_accuracy", "distance_from_point", "duplicate_species", "unknown_plant_photos", "sum_cover_max"]
+        },
+        "field_id": { "$ref": "common.schema.json#/$defs/slug" },
+        "threshold": { "type": "number" },
+        "severity": { "enum": ["warn", "block"] },
+        "message": { "type": "string", "minLength": 1 }
+      },
+      "additionalProperties": false
+    }
+  }
+}

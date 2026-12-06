@@ -1,0 +1,141 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://habitat-insights.org/schemas/project.schema.json",
+  "title": "Survey project",
+  "description": "Produced by the Planner and published through the server. Downloaded by the Field app inside a project package together with the protocol, checklist and offline tiles.",
+  "type": "object",
+  "required": ["schema_version", "project_id", "project_version", "name", "created_at", "created_by", "objectives", "study_area", "sampling_design", "plots", "protocol_ref", "checklist_ref"],
+  "properties": {
+    "schema_version": { "const": "1.0.0" },
+    "project_id": { "$ref": "common.schema.json#/$defs/uuid" },
+    "project_version": { "$ref": "common.schema.json#/$defs/semver" },
+    "code": { "type": "string", "pattern": "^[A-Z][A-Z0-9]{1,9}$", "description": "Short code used in plot codes, e.g. 'GRS'." },
+    "name": { "type": "string", "minLength": 1 },
+    "description": { "type": "string" },
+    "created_at": { "$ref": "common.schema.json#/$defs/datetime" },
+    "created_by": { "$ref": "common.schema.json#/$defs/uuid" },
+    "objectives": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "enum": ["species_richness", "diversity", "phytosociology_ivi", "community_composition", "sampling_adequacy", "restoration_monitoring", "disturbance_assessment", "other"]
+      },
+      "uniqueItems": true
+    },
+    "study_area": {
+      "type": "object",
+      "required": ["geometry", "provenance"],
+      "properties": {
+        "name": { "type": "string" },
+        "geometry": { "$ref": "common.schema.json#/$defs/geojsonPolygonal" },
+        "provenance": { "$ref": "common.schema.json#/$defs/provenance" }
+      },
+      "additionalProperties": false
+    },
+    "exclusion_zones": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["zone_id", "reason", "geometry"],
+        "properties": {
+          "zone_id": { "$ref": "common.schema.json#/$defs/slug" },
+          "reason": { "type": "string", "minLength": 1 },
+          "geometry": { "$ref": "common.schema.json#/$defs/geojsonPolygonal" }
+        },
+        "additionalProperties": false
+      }
+    },
+    "strata": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["stratum_id", "name", "geometry"],
+        "properties": {
+          "stratum_id": { "type": "string", "pattern": "^[A-Z0-9]{1,6}$" },
+          "name": { "type": "string" },
+          "habitat": { "type": "string" },
+          "geometry": { "$ref": "common.schema.json#/$defs/geojsonPolygonal" },
+          "area_m2": { "type": "number", "exclusiveMinimum": 0 }
+        },
+        "additionalProperties": false
+      }
+    },
+    "sampling_design": {
+      "type": "object",
+      "required": ["type", "n_plots", "projected_crs"],
+      "properties": {
+        "type": { "enum": ["systematic_grid", "simple_random", "stratified_random"] },
+        "n_plots": { "type": "integer", "minimum": 1 },
+        "allocation": { "enum": ["equal", "proportional_to_area", "custom"], "description": "Required for stratified designs." },
+        "grid_spacing_m": { "type": "number", "exclusiveMinimum": 0 },
+        "min_distance_m": { "type": "number", "minimum": 0 },
+        "random_seed": { "type": "integer", "description": "Recorded so the point layout can be reproduced exactly." },
+        "projected_crs": { "type": "string", "pattern": "^EPSG:[0-9]{4,6}$", "description": "Metric CRS used to generate points, e.g. a UTM zone." },
+        "generator": { "type": "string", "description": "Software and version that generated the points." }
+      },
+      "allOf": [
+        { "if": { "properties": { "type": { "const": "systematic_grid" } } }, "then": { "required": ["grid_spacing_m"] } },
+        { "if": { "properties": { "type": { "const": "stratified_random" } } }, "then": { "required": ["allocation"] } },
+        { "if": { "properties": { "type": { "enum": ["simple_random", "stratified_random"] } } }, "then": { "required": ["random_seed"] } }
+      ],
+      "additionalProperties": false
+    },
+    "plots": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["plot_id", "plot_code", "location", "status"],
+        "properties": {
+          "plot_id": { "$ref": "common.schema.json#/$defs/uuid" },
+          "plot_code": { "type": "string", "pattern": "^[A-Z][A-Z0-9]{1,9}-[A-Z0-9]{1,6}-[A-Z0-9]{1,8}$", "description": "Permanent human-readable code, e.g. GRS-S2-Q014." },
+          "stratum_id": { "type": "string" },
+          "location": { "$ref": "common.schema.json#/$defs/geojsonPoint" },
+          "status": { "enum": ["planned", "reserve", "dropped"] },
+          "drop_reason": { "type": "string" }
+        },
+        "allOf": [
+          { "if": { "properties": { "status": { "const": "dropped" } } }, "then": { "required": ["drop_reason"] } }
+        ],
+        "additionalProperties": false
+      }
+    },
+    "protocol_ref": { "$ref": "#/$defs/versionedRef" },
+    "checklist_ref": { "$ref": "#/$defs/versionedRef" },
+    "qc_defaults": {
+      "type": "object",
+      "properties": {
+        "max_gps_accuracy_m": { "type": "number", "exclusiveMinimum": 0, "default": 10 },
+        "max_distance_from_plot_m": { "type": "number", "exclusiveMinimum": 0, "default": 15 }
+      },
+      "additionalProperties": false
+    },
+    "team": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["user_id", "role"],
+        "properties": {
+          "user_id": { "$ref": "common.schema.json#/$defs/uuid" },
+          "display_name": { "type": "string" },
+          "role": { "enum": ["owner", "manager", "surveyor", "analyst", "viewer"] }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "versionedRef": {
+      "type": "object",
+      "required": ["id", "version", "file", "hash"],
+      "properties": {
+        "id": { "$ref": "common.schema.json#/$defs/uuid" },
+        "version": { "$ref": "common.schema.json#/$defs/semver" },
+        "file": { "type": "string", "description": "Path inside the project package." },
+        "hash": { "$ref": "common.schema.json#/$defs/sha256" }
+      },
+      "additionalProperties": false
+    }
+  }
+}

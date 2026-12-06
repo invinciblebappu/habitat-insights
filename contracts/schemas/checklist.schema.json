@@ -1,0 +1,87 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://habitat-insights.org/schemas/checklist.schema.json",
+  "title": "Species checklist",
+  "description": "Project or regional taxon list used offline in the field. Every name must come from a cited source; nothing here is generated.",
+  "type": "object",
+  "required": ["schema_version", "checklist_id", "checklist_version", "name", "taxonomic_backbone", "taxa"],
+  "properties": {
+    "schema_version": { "const": "1.0.0" },
+    "checklist_id": { "$ref": "common.schema.json#/$defs/uuid" },
+    "checklist_version": { "$ref": "common.schema.json#/$defs/semver" },
+    "name": { "type": "string", "minLength": 1 },
+    "region": { "type": "string" },
+    "taxonomic_backbone": {
+      "allOf": [{ "$ref": "common.schema.json#/$defs/provenance" }],
+      "description": "Backbone the accepted names follow, e.g. Plants of the World Online, with retrieval date."
+    },
+    "taxa": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/taxon" }
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "taxon": {
+      "type": "object",
+      "required": ["taxon_id", "scientific_name", "rank", "family", "groups", "provenance"],
+      "properties": {
+        "taxon_id": { "type": "string", "pattern": "^t-[0-9a-z]{1,32}$", "description": "Stable ID within this checklist." },
+        "scientific_name": { "type": "string", "minLength": 1, "description": "Accepted name without authority." },
+        "authority": { "type": "string" },
+        "rank": { "enum": ["species", "subspecies", "variety", "form", "genus", "family"] },
+        "family": { "type": "string", "minLength": 1 },
+        "genus": { "type": "string" },
+        "powo_id": { "type": "string", "pattern": "^urn:lsid:ipni\\.org:names:[0-9]+-[0-9]+$", "description": "POWO / IPNI LSID when available." },
+        "gbif_taxon_key": { "type": "integer", "minimum": 1 },
+        "groups": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "protocol.schema.json#/$defs/vegetationGroup" }
+        },
+        "synonyms": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["name"],
+            "properties": {
+              "name": { "type": "string", "minLength": 1 },
+              "authority": { "type": "string" }
+            },
+            "additionalProperties": false
+          }
+        },
+        "vernacular_names": {
+          "type": "array",
+          "description": "Only verified names, each with its own source.",
+          "items": {
+            "type": "object",
+            "required": ["name", "language", "provenance"],
+            "properties": {
+              "name": { "type": "string", "minLength": 1 },
+              "language": { "type": "string", "pattern": "^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$", "description": "BCP 47 tag, e.g. 'mr', 'hi', 'en'." },
+              "provenance": { "$ref": "common.schema.json#/$defs/provenance" }
+            },
+            "additionalProperties": false
+          }
+        },
+        "reference_images": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["file", "provenance"],
+            "properties": {
+              "file": { "type": "string", "description": "Path inside the offline project package." },
+              "caption": { "type": "string" },
+              "provenance": { "$ref": "common.schema.json#/$defs/provenance" }
+            },
+            "additionalProperties": false
+          }
+        },
+        "provenance": { "$ref": "common.schema.json#/$defs/provenance" }
+      },
+      "additionalProperties": false
+    }
+  }
+}

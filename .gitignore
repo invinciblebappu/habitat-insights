@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+.Rproj.user/
+.Rhistory
+renv/library/
+build/
+dist/
+*.apk
+local.properties
+.gradle/
+.idea/
+.env
