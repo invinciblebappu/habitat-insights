@@ -1,0 +1,166 @@
+{
+  "schema_version": "1.0.0",
+  "protocol_id": "01938a10-0000-7000-8000-000000000002",
+  "protocol_version": "1.0.0",
+  "name": "Grassland 1 m x 1 m quadrat",
+  "description": "Single 1 m2 quadrat for herbaceous grassland vegetation.",
+  "method": "quadrat",
+  "sampling_unit": {
+    "shape": "square",
+    "orientation": "north_aligned",
+    "subunits": [
+      {
+        "subunit_id": "q1m",
+        "label": "1 m x 1 m",
+        "width_m": 1,
+        "length_m": 1,
+        "area_m2": 1,
+        "target_groups": [
+          "herbs",
+          "grasses",
+          "sedges"
+        ]
+      }
+    ]
+  },
+  "target_groups": [
+    "herbs",
+    "grasses",
+    "sedges"
+  ],
+  "fields": [
+    {
+      "field_id": "grazing",
+      "label": "Grazing intensity",
+      "level": "event",
+      "type": "choice",
+      "required": true,
+      "analysis_role": "disturbance",
+      "choices": [
+        {
+          "value": "none",
+          "label": "None"
+        },
+        {
+          "value": "low",
+          "label": "Low"
+        },
+        {
+          "value": "moderate",
+          "label": "Moderate"
+        },
+        {
+          "value": "high",
+          "label": "High"
+        }
+      ]
+    },
+    {
+      "field_id": "bare_ground_pct",
+      "label": "Bare ground",
+      "level": "event",
+      "type": "number",
+      "unit": "%",
+      "min": 0,
+      "max": 100,
+      "required": true,
+      "analysis_role": "environment",
+      "method": "Visual estimate of the quadrat area without live or dead plant cover."
+    },
+    {
+      "field_id": "cover_pct",
+      "label": "Percentage cover",
+      "level": "species",
+      "type": "number",
+      "unit": "%",
+      "min": 0,
+      "max": 100,
+      "required": true,
+      "analysis_role": "cover",
+      "method": "Visual estimate of the vertical projection of the species' canopy."
+    },
+    {
+      "field_id": "abundance",
+      "label": "Number of individuals or tillers",
+      "level": "species",
+      "type": "integer",
+      "unit": "count",
+      "min": 1,
+      "max": 10000,
+      "required": true,
+      "analysis_role": "abundance"
+    },
+    {
+      "field_id": "height_cm",
+      "label": "Maximum height",
+      "level": "species",
+      "type": "number",
+      "unit": "cm",
+      "min": 0,
+      "max": 500,
+      "required": false,
+      "analysis_role": "height"
+    },
+    {
+      "field_id": "phenology",
+      "label": "Phenological stage",
+      "level": "species",
+      "type": "choice",
+      "required": false,
+      "analysis_role": "phenology",
+      "choices": [
+        {
+          "value": "vegetative",
+          "label": "Vegetative"
+        },
+        {
+          "value": "flowering",
+          "label": "Flowering"
+        },
+        {
+          "value": "fruiting",
+          "label": "Fruiting"
+        },
+        {
+          "value": "senescent",
+          "label": "Senescent"
+        }
+      ]
+    }
+  ],
+  "qc_rules": [
+    {
+      "rule_id": "gps_accuracy",
+      "kind": "gps_accuracy",
+      "threshold": 10,
+      "severity": "warn",
+      "message": "GPS accuracy is worse than 10 m."
+    },
+    {
+      "rule_id": "near_plot",
+      "kind": "distance_from_point",
+      "threshold": 15,
+      "severity": "block",
+      "message": "You are more than 15 m from the planned plot."
+    },
+    {
+      "rule_id": "dup_species",
+      "kind": "duplicate_species",
+      "severity": "block",
+      "message": "This species is already recorded in this quadrat."
+    },
+    {
+      "rule_id": "unknown_photos",
+      "kind": "unknown_plant_photos",
+      "severity": "block",
+      "message": "Unknown plants need all five photos."
+    }
+  ],
+  "unknown_plant_photos": [
+    "habitat",
+    "whole_plant",
+    "inflorescence",
+    "leaf",
+    "stem_leaf_joint"
+  ]
+}

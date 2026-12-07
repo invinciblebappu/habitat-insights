@@ -1,0 +1,19 @@
+HABITAT Planner for Windows
+===========================
+
+Start the app
+  Double-click "HABITAT Planner.exe" in this folder.
+  Keep the exe inside this folder: it needs the "_internal" folder next to it.
+
+  Windows may show "Windows protected your PC" because this test build is not signed.
+  Click "More info", then "Run anyway".
+
+Try the demo
+  1. In the app, open the "Plan" menu and choose "Open plan...".
+  2. Pick "Demo plan\plan.json" from this folder.
+  3. Click "Generate plots and check", then look at the map and the readiness checks.
+  4. Click "Export package..." and choose a new, empty folder.
+  5. To send it to your laptop server, use "Publish to server..." with the address
+     http://localhost:8000 and the account you created on the server.
+
+The demo study area is a small made-up grassland near Pune.

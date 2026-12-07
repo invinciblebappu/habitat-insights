@@ -29,7 +29,15 @@ Species checklists can be a contract JSON file or a CSV with columns `scientific
 `groups` (`;`-separated) and optionally `authority`, `rank`, `powo_id`, `gbif_taxon_key`, `synonyms`.
 Names are used exactly as given; the Planner never fills in or corrects taxonomy.
 
-## Install and run (Windows, macOS, Linux)
+## Windows app (no Python needed)
+
+Every push builds a Windows version on GitHub: open the latest **planner** run under the repository's
+**Actions** tab and download **HABITAT-Planner-Windows** from its Artifacts. Unzip it and double-click
+`HABITAT Planner.exe`. The folder includes a demo plan and `READ-ME-FIRST.txt`. The build is made with
+PyInstaller from `packaging/habitat-planner.spec`, and CI opens it and builds the demo plan before
+uploading it.
+
+## Install and run from source (Windows, macOS, Linux)
 
 ```bash
 python -m pip install -e "../tools[spatial]" -e ".[gui]"
@@ -44,4 +52,4 @@ exactly. See `tests/conftest.py` for a complete example plan.
 ## Not yet
 
 Spatially balanced and terrain-based designs, Earth Engine and raster layers, route optimisation,
-a protocol editor, POWO lookups, printable field manuals and a Windows installer.
+a protocol editor, POWO lookups, printable field manuals, and a signed Windows installer.

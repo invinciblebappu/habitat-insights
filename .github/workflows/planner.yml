@@ -25,3 +25,32 @@ jobs:
       - name: Tests
         working-directory: planner
         run: python -m pytest -q
+
+  windows-app:
+    name: Build the Windows app
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install "./tools[spatial]" "./planner[gui]" pyinstaller
+      - name: Build HABITAT Planner.exe
+        run: pyinstaller --noconfirm planner/packaging/habitat-planner.spec
+      - name: Add the demo plan and instructions
+        shell: pwsh
+        run: |
+          Copy-Item -Recurse planner/examples/demo "dist/HABITAT Planner/Demo plan"
+          Copy-Item planner/packaging/READ-ME-FIRST.txt "dist/HABITAT Planner/"
+      - name: Smoke test the built app on the demo plan
+        shell: pwsh
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: |
+          $p = Start-Process -FilePath "dist/HABITAT Planner/HABITAT Planner.exe" `
+            -ArgumentList '--smoke-test', '"dist/HABITAT Planner/Demo plan"' -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "smoke test failed with exit code $($p.ExitCode)" }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: HABITAT-Planner-Windows
+          path: dist/HABITAT Planner/

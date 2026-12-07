@@ -1,0 +1,47 @@
+{
+  "name": "Demo grassland survey",
+  "code": "GRS",
+  "objectives": [
+    "species_richness",
+    "phytosociology_ivi"
+  ],
+  "study_area": {
+    "file": "area.gpkg",
+    "name": "Example grassland",
+    "source": "Researcher-supplied",
+    "licence": "CC-BY-4.0"
+  },
+  "strata": {
+    "file": "strata.gpkg",
+    "id_field": "code",
+    "name_field": "label"
+  },
+  "exclusions": [
+    {
+      "file": "pond.geojson",
+      "reason": "Permanent pond"
+    }
+  ],
+  "design": {
+    "type": "stratified_random",
+    "n_plots": 20,
+    "allocation": "proportional_to_area",
+    "min_distance_m": 40,
+    "seed": 7
+  },
+  "protocol": "protocol.json",
+  "checklist": {
+    "csv": "species.csv",
+    "name": "Demo checklist",
+    "version": "0.1.0",
+    "provenance": {
+      "source": "Researcher-supplied",
+      "licence": "CC-BY-4.0"
+    },
+    "backbone": {
+      "source": "Plants of the World Online",
+      "licence": "CC-BY-3.0",
+      "source_url": "https://powo.science.kew.org/"
+    }
+  }
+}
